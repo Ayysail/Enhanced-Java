@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enchanted Java — A Minecraft Modpack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#120a1e;
+    --void-2:#1c1230;
+    --void-3:#261a3d;
+    --enchant:#6e3fc9;
+    --portal:#c34bf0;
+    --xp:#a3ef3c;
+    --gold:#f0b429;
+    --cyan:#4fd9e8;
+    --ink:#ede6f5;
+    --ink-dim:#b6a9cf;
+    --parchment:#f3ecdd;
+    --border-glow: 0 0 0 1px rgba(195,75,240,0.25), 0 0 24px rgba(110,63,201,0.18);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void);
+    color:var(--ink);
+    font-family:'Space Grotesk', sans-serif;
+    overflow-x:hidden;
+    position:relative;
+  }
+  h1,h2,h3, .display{
+    font-family:'Silkscreen', monospace;
+    line-height:1.25;
+    letter-spacing:0.5px;
+  }
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  ::selection{background:var(--portal); color:var(--void);}
+
+  /* pixel-stepped corners, used throughout as the signature shape */
+  .pixel{
+    clip-path: polygon(
+      0 10px, 10px 10px, 10px 0,
+      calc(100% - 10px) 0, calc(100% - 10px) 10px, 100% 10px,
+      100% calc(100% - 10px), calc(100% - 10px) calc(100% - 10px), calc(100% - 10px) 100%,
+      10px 100%, 10px calc(100% - 10px), 0 calc(100% - 10px)
+    );
+  }
+  .pixel-sm{
+    clip-path: polygon(
+      0 6px, 6px 6px, 6px 0,
+      calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px,
+      100% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%,
+      6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px)
+    );
+  }
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+
+  /* background ambience */
+  .bg-glow{
+    position:fixed; inset:0; z-index:-2;
+    background:
+      radial-gradient(600px 400px at 15% 8%, rgba(110,63,201,0.35), transparent 60%),
+      radial-gradient(700px 500px at 85% 20%, rgba(195,75,240,0.20), transparent 60%),
+      radial-gradient(900px 600px at 50% 100%, rgba(79,217,232,0.10), transparent 60%),
+      var(--void);
+  }
+  .grain{
+    position:fixed; inset:0; z-index:-1; opacity:0.05; pointer-events:none;
+    background-image: repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 3px);
+  }
+
+  /* floating xp orbs */
+  .orb{
+    position:absolute; border-radius:50%; pointer-events:none;
+    box-shadow:0 0 12px 2px currentColor;
+    animation: float 7s ease-in-out infinite;
+  }
+  @keyframes float{
+    0%,100%{ transform: translateY(0px) translateX(0px); }
+    50%{ transform: translateY(-24px) translateX(8px); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .orb{ animation:none; }
+    html{ scroll-behavior:auto; }
+  }
+
+  /* nav */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(18,10,30,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid rgba(195,75,240,0.18);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px; max-width:1180px; margin:0 auto;
+  }
+  .logo{
+    font-family:'Silkscreen', monospace; font-size:16px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .logo .mark{
+    width:22px; height:22px; background:linear-gradient(135deg, var(--portal), var(--enchant));
+    display:inline-block;
+  }
+  .navlinks{ display:flex; gap:28px; font-size:14px; color:var(--ink-dim); }
+  .navlinks a:hover{ color:var(--xp); }
+  .nav-cta{
+    background:var(--xp); color:var(--void); font-weight:700; font-size:13px;
+    padding:10px 18px; font-family:'Silkscreen', monospace;
+    box-shadow:0 4px 0 #6f9a1f;
+    transition:transform .1s;
+  }
+  .nav-cta:hover{ transform:translateY(-2px); }
+  @media (max-width:760px){ .navlinks{display:none;} }
+
+  /* hero */
+  .hero{
+    position:relative; padding:120px 28px 100px; text-align:center; overflow:hidden;
+  }
+  .eyebrow{
+    display:inline-block; font-size:12px; letter-spacing:2px; color:var(--gold);
+    border:1px solid rgba(240,180,41,0.4); padding:6px 14px; margin-bottom:28px;
+    font-family:'Silkscreen', monospace;
+  }
+  .hero h1{
+    font-size:clamp(34px, 6vw, 68px); color:var(--parchment);
+    text-shadow: 0 0 30px rgba(195,75,240,0.5), 0 0 60px rgba(110,63,201,0.3);
+  }
+  .hero h1 span{ color:var(--xp); text-shadow:0 0 30px rgba(163,239,60,0.6); }
+  .hero p{
+    max-width:620px; margin:26px auto 0; color:var(--ink-dim); font-size:17px; line-height:1.7;
+  }
+  .hero-ctas{ display:flex; gap:16px; justify-content:center; margin-top:40px; flex-wrap:wrap; }
+  .btn{
+    font-family:'Silkscreen', monospace; font-size:13px; padding:16px 26px;
+    display:inline-block; transition:transform .1s;
+  }
+  .btn-primary{ background:var(--portal); color:var(--void); box-shadow:0 5px 0 #7d1c9c; }
+  .btn-primary:hover{ transform:translateY(-3px); }
+  .btn-ghost{ border:1px solid rgba(237,230,245,0.3); color:var(--ink); }
+  .btn-ghost:hover{ border-color:var(--xp); color:var(--xp); }
+
+  /* section headings */
+  .section{ padding:100px 0; position:relative; }
+  .section-head{ text-align:center; max-width:640px; margin:0 auto 56px; }
+  .section-head .eyebrow{ margin-bottom:16px; }
+  .section-head h2{ font-size:clamp(24px,4vw,36px); color:var(--parchment); }
+  .section-head p{ color:var(--ink-dim); margin-top:16px; line-height:1.7; }
+
+  /* audience row */
+  .audience{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .aud-card{
+    background:var(--void-2); padding:32px 26px; box-shadow:var(--border-glow);
+  }
+  .aud-card .tag{ font-family:'Silkscreen',monospace; font-size:11px; color:var(--gold); letter-spacing:1px; }
+  .aud-card h3{ font-size:19px; margin:14px 0 10px; color:var(--parchment); }
+  .aud-card p{ color:var(--ink-dim); font-size:14px; line-height:1.6; }
+  @media (max-width:820px){ .audience{ grid-template-columns:1fr; } }
+
+  /* features - inventory slots */
+  .feature-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .feat{
+    background:linear-gradient(180deg, var(--void-3), var(--void-2));
+    padding:26px; box-shadow: inset 0 0 0 1px rgba(163,239,60,0.15);
+    position:relative;
+  }
+  .feat:hover{ box-shadow: inset 0 0 0 1px var(--xp), 0 0 20px rgba(163,239,60,0.15); }
+  .feat .slot-icon{
+    width:44px; height:44px; margin-bottom:16px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(163,239,60,0.08);
+  }
+  .feat h3{ font-size:16px; color:var(--parchment); margin-bottom:8px; font-family:'Space Grotesk',sans-serif; font-weight:700; }
+  .feat p{ font-size:13.5px; color:var(--ink-dim); line-height:1.6; }
+  .feat .pill{
+    display:inline-block; margin-top:12px; font-size:10px; font-family:'Silkscreen',monospace;
+    color:var(--cyan); border:1px solid rgba(79,217,232,0.4); padding:3px 8px;
+  }
+  @media (max-width:900px){ .feature-grid{ grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:600px){ .feature-grid{ grid-template-columns:1fr;} }
+
+  /* flavors - potion bottles */
+  .flavor-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .bottle-card{
+    background:var(--void-2); padding:26px 20px 30px; text-align:center;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.06);
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .bottle{
+    width:64px; height:104px; position:relative; margin-bottom:20px;
+  }
+  .bottle-neck{
+    width:20px; height:16px; background:var(--void-3); margin:0 auto;
+    border:2px solid rgba(255,255,255,0.15); border-bottom:none;
+  }
+  .bottle-body{
+    width:64px; height:88px; border:2px solid rgba(255,255,255,0.15);
+    position:relative; overflow:hidden; background:var(--void-3);
+  }
+  .liquid{
+    position:absolute; left:0; right:0; bottom:0;
+    animation: bubble 3s ease-in-out infinite;
+  }
+  @keyframes bubble{ 0%,100%{ filter:brightness(1);} 50%{ filter:brightness(1.15);} }
+  .bottle-card h3{ font-family:'Silkscreen',monospace; font-size:15px; margin-bottom:6px; }
+  .bottle-card .who{ font-size:11px; color:var(--ink-dim); margin-bottom:14px; text-transform:uppercase; letter-spacing:1px; }
+  .bottle-card p{ font-size:13px; color:var(--ink-dim); line-height:1.65; }
+  @media (max-width:900px){ .flavor-grid{ grid-template-columns:repeat(2,1fr); gap:24px 16px;} }
+  @media (max-width:520px){ .flavor-grid{ grid-template-columns:1fr; } }
+
+  /* comparison table */
+  .compare-wrap{ overflow-x:auto; margin-top:64px; }
+  table{ width:100%; border-collapse:collapse; min-width:640px; }
+  th,td{ padding:14px 16px; text-align:center; font-size:13.5px; border-bottom:1px solid rgba(255,255,255,0.08); }
+  th{ font-family:'Silkscreen',monospace; font-size:12px; color:var(--parchment); }
+  td:first-child, th:first-child{ text-align:left; color:var(--ink-dim); font-weight:600; }
+  tbody tr:hover{ background:rgba(255,255,255,0.03); }
+  .yes{ color:var(--xp); font-weight:700; }
+  .no{ color:rgba(237,230,245,0.25); }
+
+  /* download / footer cta */
+  .cta-band{
+    background:linear-gradient(135deg, var(--enchant), var(--portal));
+    padding:70px 28px; text-align:center; margin:0 28px;
+  }
+  .cta-band h2{ color:var(--void); font-size:clamp(22px,4vw,32px); }
+  .cta-band p{ color:rgba(18,10,30,0.75); margin:14px 0 30px; font-size:15px; }
+  .cta-band .btn-primary{ background:var(--void); color:var(--xp); box-shadow:0 5px 0 rgba(0,0,0,0.4); }
+
+  footer{ padding:60px 28px 40px; text-align:center; }
+  footer .foot-logo{ font-family:'Silkscreen',monospace; font-size:14px; color:var(--ink-dim); margin-bottom:12px; }
+  footer .disclaimer{ font-size:12px; color:rgba(182,169,207,0.5); max-width:520px; margin:0 auto; line-height:1.7; }
+  footer .footlinks{ display:flex; gap:22px; justify-content:center; margin:22px 0; font-size:13px; color:var(--ink-dim); flex-wrap:wrap; }
+  footer .footlinks a:hover{ color:var(--xp); }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="grain"></div>
+
+<header>
+  <nav>
+    <div class="logo"><span class="mark"></span>ENCHANTED JAVA</div>
+    <div class="navlinks">
+      <a href="#features">Features</a>
+      <a href="#flavors">Flavors</a>
+      <a href="#compare">Compare</a>
+    </div>
+    <a href="#download" class="nav-cta pixel-sm">DOWNLOAD</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="orb" style="width:10px;height:10px;top:18%;left:12%;color:#a3ef3c;background:#a3ef3c;"></div>
+  <div class="orb" style="width:14px;height:14px;top:30%;left:82%;color:#c34bf0;background:#c34bf0;animation-delay:1s;"></div>
+  <div class="orb" style="width:8px;height:8px;top:65%;left:8%;color:#f0b429;background:#f0b429;animation-delay:2s;"></div>
+  <div class="orb" style="width:12px;height:12px;top:70%;left:88%;color:#4fd9e8;background:#4fd9e8;animation-delay:0.5s;"></div>
+  <div class="orb" style="width:6px;height:6px;top:10%;left:50%;color:#a3ef3c;background:#a3ef3c;animation-delay:1.5s;"></div>
+
+  <span class="eyebrow">A MINECRAFT: JAVA EDITION MODPACK</span>
+  <h1>Minecraft, <span>re-enchanted.</span></h1>
+  <p>A fresh start for players coming back, a soft landing for players just arriving, and a familiar home for Bedrock players making the jump. Every flavor comes with a built-in texture pack, shader, and a GUI that finally makes sense.</p>
+  <div class="hero-ctas">
+    <a href="#flavors" class="btn btn-primary pixel-sm">CHOOSE YOUR FLAVOR</a>
+    <a href="#features" class="btn btn-ghost pixel-sm">SEE WHAT'S INSIDE</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">WHO IT'S FOR</span>
+      <h2>Built for three kinds of players</h2>
+      <p>Enchanted Java isn't built around one playstyle — it's built around the moment you're starting from.</p>
+    </div>
+    <div class="audience">
+      <div class="aud-card pixel">
+        <div class="tag">STARTING OUT</div>
+        <h3>New players</h3>
+        <p>An interface designed to be understood at a glance — simple enough for kids, clear enough that nothing feels hidden behind a menu you haven't found yet.</p>
+      </div>
+      <div class="aud-card pixel">
+        <div class="tag">COMING BACK</div>
+        <h3>Refresh runs</h3>
+        <p>For everyone who's put Java down for a while. Enchanted Java hands you a clean, modern base world instead of a pile of decisions to make before you've placed a block.</p>
+      </div>
+      <div class="aud-card pixel">
+        <div class="tag">SWITCHING OVER</div>
+        <h3>Bedrock players</h3>
+        <p>Come from Bedrock and the controls, menus, and pacing will feel familiar from minute one — while everything Java can do is still right there underneath.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">WHAT'S INSIDE</span>
+      <h2>Everything the base game leaves out</h2>
+      <p>Every one of these ships built in — no separate installs, no digging through config files.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feat pixel-sm">
+        <div class="slot-icon pixel-sm">📷</div>
+        <h3>Screenshot Manager</h3>
+        <p>Every screenshot you take gets sorted, tagged, and kept in one place you can actually find again — no more digging through a folder of 400 unnamed PNGs.</p>
+      </div>
+      <div class="feat pixel-sm">
+        <div class="slot-icon pixel-sm">🤝</div>
+        <h3>Play With Friends, Built In</h3>
+        <p>Invite friends and jump into a world together without a third-party launcher or a server address to memorize.</p>
+      </div>
+      <div class="feat pixel-sm">
+        <div class="slot-icon pixel-sm">🕺</div>
+        <h3>Emotes</h3>
+        <p>Wave, dance, sit, and react — a full emote wheel for saying something without opening chat.</p>
+      </div>
+      <div class="feat pixel-sm">
+        <div class="slot-icon pixel-sm">🧭</div>
+        <h3>Refreshed GUI</h3>
+        <p>Every menu redesigned from the ground up to be understood on sight — built so a first-time player never has to guess what a button does.</p>
+      </div>
+      <div class="feat pixel-sm">
+        <div class="slot-icon pixel-sm">🧥</div>
+        <h3>Custom Capes</h3>
+        <p>A full library of capes to unlock and equip, so your character actually looks like yours.</p>
+      </div>
+      <div class="feat pixel-sm">
+        <div class="slot-icon pixel-sm">✨</div>
+        <h3>Texture Pack + Shader, Built In</h3>
+        <p>A complete visual overhaul out of the box — including the Mellow shader pre-tuned to its lowest setting, so low-end computers still get the glow-up.</p>
+        <span class="pill">LOW-END FRIENDLY</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="flavors">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">PICK YOUR VERSION</span>
+      <h2>Four flavors, one modpack</h2>
+      <p>Same core game, tuned differently depending on how much you want packed in.</p>
+    </div>
+    <div class="flavor-grid">
+
+      <div class="bottle-card pixel-sm">
+        <div class="bottle">
+          <div class="bottle-neck"></div>
+          <div class="bottle-body">
+            <div class="liquid" style="height:92%; background:linear-gradient(180deg, var(--gold), #b9821a);"></div>
+          </div>
+        </div>
+        <h3>ORIGINAL</h3>
+        <div class="who">New &amp; Bedrock players</div>
+        <p>The full experience: every new feature, the whole refreshed UI, built to be easy enough that even a kid can pick it up.</p>
+      </div>
+
+      <div class="bottle-card pixel-sm">
+        <div class="bottle">
+          <div class="bottle-neck"></div>
+          <div class="bottle-body">
+            <div class="liquid" style="height:58%; background:linear-gradient(180deg, var(--cyan), #1a7f8c);"></div>
+          </div>
+        </div>
+        <h3>DIET</h3>
+        <div class="who">Lighter, still fresh</div>
+        <p>Skips most of the new features but keeps the new UI and the quality-of-life extras. Familiar Minecraft, cleaner edges.</p>
+      </div>
+
+      <div class="bottle-card pixel-sm">
+        <div class="bottle">
+          <div class="bottle-neck"></div>
+          <div class="bottle-body">
+            <div class="liquid" style="height:100%; background:linear-gradient(180deg, var(--portal), #6e1c8c);"></div>
+          </div>
+        </div>
+        <h3>FUZZY</h3>
+        <div class="who">Early access</div>
+        <p>Gets new features and modpack updates before anyone else. If you want the newest thing first, this is the flavor that has it.</p>
+      </div>
+
+      <div class="bottle-card pixel-sm">
+        <div class="bottle">
+          <div class="bottle-neck"></div>
+          <div class="bottle-body">
+            <div class="liquid" style="height:30%; background:linear-gradient(180deg, var(--xp), #6f9a1f);"></div>
+          </div>
+        </div>
+        <h3>NO SUGAR</h3>
+        <div class="who">Simple QOL only</div>
+        <p>Diet, minus the custom menus and extras. Just the quality-of-life fixes on top of vanilla-close Minecraft.</p>
+      </div>
+
+    </div>
+
+    <div class="compare-wrap" id="compare">
+      <table>
+        <thead>
+          <tr>
+            <th>What you get</th>
+            <th>Original</th>
+            <th>Diet</th>
+            <th>Fuzzy</th>
+            <th>No Sugar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Refreshed GUI</td>
+            <td class="yes">✓</td>
+            <td class="yes">✓</td>
+            <td class="yes">✓</td>
+            <td class="no">—</td>
+          </tr>
+          <tr>
+            <td>Custom menus</td>
+            <td class="yes">✓</td>
+            <td class="yes">✓</td>
+            <td class="yes">✓</td>
+            <td class="no">—</td>
+          </tr>
+          <tr>
+            <td>New features (full set)</td>
+            <td class="yes">✓</td>
+            <td class="no">—</td>
+            <td class="yes">✓</td>
+            <td class="no">—</td>
+          </tr>
+          <tr>
+            <td>Early access to updates</td>
+            <td class="no">—</td>
+            <td class="no">—</td>
+            <td class="yes">✓</td>
+            <td class="no">—</td>
+          </tr>
+          <tr>
+            <td>Built-in texture pack + shader</td>
+            <td class="yes">✓</td>
+            <td class="yes">✓</td>
+            <td class="yes">✓</td>
+            <td class="yes">✓</td>
+          </tr>
+          <tr>
+            <td>Quality-of-life fixes</td>
+            <td class="yes">✓</td>
+            <td class="yes">✓</td>
+            <td class="yes">✓</td>
+            <td class="yes">✓</td>
+          </tr>
+          <tr>
+            <td>Best for</td>
+            <td>Starting fresh</td>
+            <td>Familiar &amp; light</td>
+            <td>Staying ahead</td>
+            <td>Vanilla purists</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="download">
+  <div class="cta-band pixel">
+    <h2>Ready to reopen the world?</h2>
+    <p>Pick a flavor above, or start with Original if you're not sure — it's built to be the easiest first step.</p>
+    <a href="#flavors" class="btn btn-primary pixel-sm">CHOOSE YOUR FLAVOR</a>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-logo">ENCHANTED JAVA</div>
+  <div class="footlinks">
+    <a href="#features">Features</a>
+    <a href="#flavors">Flavors</a>
+    <a href="#compare">Compare Flavors</a>
+  </div>
+  <p class="disclaimer">Enchanted Java is a fan-made modpack for Minecraft: Java Edition. Not affiliated with, endorsed by, or associated with Mojang Studios or Microsoft.</p>
+</footer>
+
+</body>
+</html>
